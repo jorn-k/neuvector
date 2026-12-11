@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"github.com/neuvector/neuvector/share/cluster"
 	"github.com/neuvector/neuvector/share/container"
 	"github.com/neuvector/neuvector/share/global"
+	"github.com/neuvector/neuvector/share/migration"
 	"github.com/neuvector/neuvector/share/system"
 	"github.com/neuvector/neuvector/share/utils"
 	log "github.com/sirupsen/logrus"
@@ -120,6 +122,9 @@ func clusterStart(clusterCfg *cluster.ClusterConfig) error {
 	if err = waitForAdmission(); err != nil {
 		return err
 	}
+
+	// With a controller in the same container, the controller process owns Consul.
+	migration.StartInternalCertFileWatcher(context.Background(), !agentEnv.runWithController)
 
 	selfAddr = cluster.GetSelfAddress()
 	return nil

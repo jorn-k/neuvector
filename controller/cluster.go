@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"github.com/neuvector/neuvector/share"
 	"github.com/neuvector/neuvector/share/cluster"
 	"github.com/neuvector/neuvector/share/global"
+	"github.com/neuvector/neuvector/share/migration"
 	"github.com/neuvector/neuvector/share/system"
 	"github.com/neuvector/neuvector/share/utils"
 )
@@ -249,6 +251,7 @@ func clusterStart(clusterCfg *cluster.ClusterConfig) (string, string, error) {
 	}
 
 	ClusterConnected = true
+	migration.StartInternalCertFileWatcher(context.Background(), true)
 	return cluster.GetSelfAddress(), lead, nil
 }
 
